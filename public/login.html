@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartScan - Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    body {
+      background: linear-gradient(160deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      min-height: 100vh;
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: white;
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.35);
+      animation: slideUp 0.5s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .logo-icon {
+      font-size: 60px;
+      color: #302b63;
+    }
+    .logo h2 {
+      color: #302b63;
+      font-size: 2rem;
+      margin-top: 10px;
+    }
+    .tagline {
+      color: #666;
+      font-size: 0.9rem;
+    }
+    .nav-tabs {
+      border: none;
+      margin-bottom: 25px;
+    }
+    .nav-tabs .nav-link {
+      border: none;
+      font-weight: 600;
+      color: #666;
+      padding: 12px;
+      font-size: 1.1rem;
+    }
+    .nav-tabs .nav-link.active {
+      color: #302b63;
+      border-bottom: 3px solid #302b63;
+      background: transparent;
+    }
+    .form-control {
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 2px solid #e0e0e0;
+      margin-bottom: 15px;
+    }
+    .form-control:focus {
+      border-color: #302b63;
+      box-shadow: none;
+    }
+    .btn-login {
+      background: linear-gradient(160deg, #302b63 0%, #667eea 100%);
+      color: white;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      width: 100%;
+      border: none;
+      margin-top: 10px;
+      transition: transform 0.2s;
+    }
+    .btn-login:hover {
+      transform: translateY(-2px);
+      color: white;
+    }
+    .btn-otp-outline {
+      background: transparent;
+      color: #302b63;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      width: 100%;
+      border: 2px solid #667eea;
+      margin-top: 8px;
+      transition: all 0.2s;
+    }
+    .btn-otp-outline:hover {
+      background: #667eea;
+      color: white;
+      transform: translateY(-2px);
+    }
+    .btn-send-otp {
+      background: linear-gradient(160deg, #302b63 0%, #667eea 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-send-otp:hover { opacity: 0.85; color: white; }
+    .btn-send-otp:disabled { opacity: 0.4; }
+    .features {
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+    }
+    .feature-item {
+      text-align: center;
+      font-size: 12px;
+      color: #888;
+    }
+    .feature-item i {
+      font-size: 20px;
+      color: #302b63;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .home-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .home-link a {
+      color: #302b63;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .divider-text {
+      text-align: center;
+      color: #aaa;
+      font-size: 13px;
+      margin: 12px 0;
+      position: relative;
+    }
+    .divider-text::before, .divider-text::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 38%;
+      height: 1px;
+      background: #e0e0e0;
+    }
+    .divider-text::before { left: 0; }
+    .divider-text::after { right: 0; }
+    .otp-boxes {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 8px 0 15px;
+    }
+    .otp-boxes input {
+      width: 44px;
+      height: 50px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid #e0e0e0;
+      outline: none;
+      transition: border 0.2s;
+      margin-bottom: 0;
+    }
+    .otp-boxes input:focus { border-color: #302b63; }
+    .method-toggle {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+    .method-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: 2px solid #e0e0e0;
+      background: white;
+      color: #666;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .method-btn.active {
+      border-color: #302b63;
+      color: #302b63;
+      background: #f0f0ff;
+    }
+    .otp-timer {
+      font-size: 12px;
+      color: #999;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .back-link {
+      color: #302b63;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 18px;
+      background: none;
+      border: none;
+      padding: 0;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .view { display: none; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+
+      <!-- Logo -->
+      <div class="logo">
+        <div class="logo-icon">🛍️</div>
+        <h2>SmartScan</h2>
+        <p class="tagline">Frictionless Retail Checkout</p>
+      </div>
+
+      <!-- Alert -->
+      <div id="message" class="mt-2 mb-1 text-center small"></div>
+
+      <!-- ── VIEW: Login / Register ── -->
+      <div id="view-main" class="view active">
+
+        <ul class="nav nav-tabs justify-content-center" id="myTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button" role="tab">Login</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register" type="button" role="tab">Register</button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- Login tab -->
+          <div class="tab-pane fade show active" id="login" role="tabpanel">
+            <input type="text" id="loginUsername" class="form-control" placeholder="Username or Email">
+            <input type="password" id="loginPassword" class="form-control" placeholder="Password">
+            <div class="text-end mb-2">
+              <button class="back-link" style="color:#667eea;font-size:13px" onclick="showView('forgot')">
+                Forgot password?
+              </button>
+            </div>
+            <button class="btn btn-login" onclick="handleLogin()">Login →</button>
+            <div class="divider-text mt-3">or</div>
+            <button class="btn-otp-outline btn" onclick="showView('otp-login')">
+              <i class="fas fa-mobile-alt me-2"></i>Login with OTP
+            </button>
+          </div>
+
+          <!-- Register tab -->
+          <div class="tab-pane fade" id="register" role="tabpanel">
+            <input type="text" id="regUsername" class="form-control" placeholder="Username">
+            <input type="email" id="regEmail" class="form-control" placeholder="Email">
+            <!-- Phone + OTP -->
+            <div class="input-group mb-0" style="margin-bottom:0">
+              <input type="tel" id="regPhone" class="form-control" placeholder="Phone (optional, for OTP login)">
+              <button class="btn-send-otp" id="btnSendRegPhone" onclick="sendRegPhoneOTP()">Send OTP</button>
+            </div>
+            <div id="regPhoneOTPWrap" style="display:none;margin-top:8px">
+              <label class="small text-muted fw-semibold">Verify Phone OTP</label>
+              <div class="otp-boxes" id="regPhoneOTPBoxes"></div>
+              <div class="otp-timer" id="regPhoneTimer"></div>
+            </div>
+            <input type="password" id="regPassword" class="form-control mt-3" placeholder="Password">
+            <input type="password" id="regConfirm" class="form-control" placeholder="Confirm Password">
+            <button class="btn btn-login" onclick="handleRegister()">Create Account →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── VIEW: OTP Login ── -->
+      <div id="view-otp-login" class="view">
+        <button class="back-link" onclick="showView('main')"><i class="fas fa-arrow-left"></i> Back to Login</button>
+        <h6 class="fw-bold mb-1">Login with OTP</h6>
+        <p class="text-muted small mb-3">We'll send a one-time code to your email or phone.</p>
+
+        <div class="method-toggle">
+          <button class="method-btn active" id="otpMethodEmail" onclick="setOTPMethod('email')"><i class="fas fa-envelope me-1"></i>Email</button>
+          <button class="method-btn" id="otpMethodPhone" onclick="setOTPMethod('phone')"><i class="fas fa-mobile-alt me-1"></i>Phone</button>
+        </div>
+
+        <div class="input-group mb-0">
+          <input type="email" id="otpLoginContact" class="form-control" placeholder="Enter your email">
+          <button class="btn-send-otp" id="btnSendLoginOTP" onclick="sendLoginOTP()">Send OTP</button>
+        </div>
+
+        <div id="otpLoginWrap" style="display:none;margin-top:12px">
+          <label class="small text-muted fw-semibold">Enter 6-digit OTP</label>
+          <div class="otp-boxes" id="otpLoginBoxes"></div>
+          <div class="otp-timer" id="otpLoginTimer"></div>
+        </div>
+
+        <button class="btn btn-login" onclick="handleOTPLogin()">Verify & Login →</button>
+      </div>
+
+      <!-- ── VIEW: Forgot Password ── -->
+      <div id="view-forgot" class="view">
+        <button class="back-link" onclick="showView('main')"><i class="fas fa-arrow-left"></i> Back to Login</button>
+        <h6 class="fw-bold mb-1">Reset Password</h6>
+        <p class="text-muted small mb-3">Choose how you'd like to receive your reset code.</p>
+
+        <div class="method-toggle">
+          <button class="method-btn active" id="forgotMethodEmail" onclick="setForgotMethod('email')"><i class="fas fa-envelope me-1"></i>Email</button>
+          <button class="method-btn" id="forgotMethodPhone" onclick="setForgotMethod('phone')"><i class="fas fa-mobile-alt me-1"></i>Phone</button>
+        </div>
+
+        <div class="input-group mb-0">
+          <input type="email" id="forgotContact" class="form-control" placeholder="Enter your email">
+          <button class="btn-send-otp" id="btnSendForgotOTP" onclick="sendForgotOTP()">Send OTP</button>
+        </div>
+
+        <div id="forgotOTPWrap" style="display:none;margin-top:12px">
+          <label class="small text-muted fw-semibold">Enter 6-digit reset code</label>
+          <div class="otp-boxes" id="forgotOTPBoxes"></div>
+          <div class="otp-timer" id="forgotTimer"></div>
+        </div>
+
+        <div id="newPasswordWrap" style="display:none;margin-top:6px">
+          <input type="password" id="newPassword" class="form-control" placeholder="New Password">
+          <input type="password" id="newPasswordConfirm" class="form-control" placeholder="Confirm New Password">
+        </div>
+
+        <button class="btn btn-login" onclick="handleResetPassword()">Reset Password →</button>
+      </div>
+
+      <!-- Features strip -->
+      <div class="features">
+        <div class="feature-item">
+          <i class="fas fa-camera"></i>
+          <span>Scan Products</span>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-shopping-cart"></i>
+          <span>Auto Cart</span>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-credit-card"></i>
+          <span>Quick Pay</span>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-walking"></i>
+          <span>Walk Out</span>
+        </div>
+      </div>
+
+      <div class="home-link">
+        <a href="/home">Learn more about SmartScan →</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ── State ──────────────────────────────────────────────────────────────
+    const state = { otpMethod: 'email', forgotMethod: 'email' };
+    const timers = {};
+
+    // ── View switching ─────────────────────────────────────────────────────
+    function showView(v) {
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      clearMessage();
+    }
+
+    // ── Alert ──────────────────────────────────────────────────────────────
+    function showMessage(msg, type) {
+      const div = document.getElementById('message');
+      div.innerHTML = `<div class="alert alert-${type} py-2">${msg}</div>`;
+      clearTimeout(div._t);
+      div._t = setTimeout(() => div.innerHTML = '', 4000);
+    }
+    function clearMessage() { document.getElementById('message').innerHTML = ''; }
+
+    // ── OTP box builder ────────────────────────────────────────────────────
+    function buildOTPBoxes(containerId, len = 6) {
+      const c = document.getElementById(containerId);
+      c.innerHTML = '';
+      for (let i = 0; i < len; i++) {
+        const inp = document.createElement('input');
+        inp.maxLength = 1; inp.type = 'text'; inp.inputMode = 'numeric';
+        inp.addEventListener('input', e => { if (e.target.value && i < len - 1) c.children[i + 1].focus(); });
+        inp.addEventListener('keydown', e => { if (e.key === 'Backspace' && !e.target.value && i > 0) c.children[i - 1].focus(); });
+        c.appendChild(inp);
+      }
+    }
+    function getOTP(containerId) {
+      return Array.from(document.getElementById(containerId).children).map(i => i.value).join('');
+    }
+
+    // ── Timer ──────────────────────────────────────────────────────────────
+    function startTimer(timerId, btn, secs = 60) {
+      clearInterval(timers[timerId]);
+      btn.disabled = true;
+      const el = document.getElementById(timerId);
+      let t = secs;
+      el.textContent = `Resend in ${t}s`;
+      timers[timerId] = setInterval(() => {
+        t--;
+        if (t <= 0) { clearInterval(timers[timerId]); el.textContent = ''; btn.disabled = false; }
+        else el.textContent = `Resend in ${t}s`;
+      }, 1000);
+    }
+
+    // ── Generic OTP sender ─────────────────────────────────────────────────
+    async function callSendOTP(contact, type, purpose) {
+      const res = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contact, type, purpose })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) showMessage(data.message || 'OTP sent!', 'success');
+      else showMessage(data.error || 'Could not send OTP', 'danger');
+      return data;
+    }
+
+    // ── Register: phone OTP ────────────────────────────────────────────────
+    async function sendRegPhoneOTP() {
+      const phone = document.getElementById('regPhone').value.trim();
+      if (!phone) { showMessage('Enter phone number first', 'danger'); return; }
+      buildOTPBoxes('regPhoneOTPBoxes');
+      document.getElementById('regPhoneOTPWrap').style.display = 'block';
+      startTimer('regPhoneTimer', document.getElementById('btnSendRegPhone'));
+      await callSendOTP(phone, 'phone', 'register');
+    }
+
+    // ── OTP Login: method toggle ───────────────────────────────────────────
+    function setOTPMethod(m) {
+      state.otpMethod = m;
+      document.getElementById('otpMethodEmail').classList.toggle('active', m === 'email');
+      document.getElementById('otpMethodPhone').classList.toggle('active', m === 'phone');
+      const inp = document.getElementById('otpLoginContact');
+      inp.type = m === 'email' ? 'email' : 'tel';
+      inp.placeholder = m === 'email' ? 'Enter your email' : 'Enter your phone number';
+    }
+    async function sendLoginOTP() {
+      const contact = document.getElementById('otpLoginContact').value.trim();
+      if (!contact) { showMessage('Enter your ' + state.otpMethod, 'danger'); return; }
+      buildOTPBoxes('otpLoginBoxes');
+      document.getElementById('otpLoginWrap').style.display = 'block';
+      startTimer('otpLoginTimer', document.getElementById('btnSendLoginOTP'));
+      await callSendOTP(contact, state.otpMethod, 'login');
+    }
+    async function handleOTPLogin() {
+      const contact = document.getElementById('otpLoginContact').value.trim();
+      const otp = getOTP('otpLoginBoxes');
+      if (!contact || otp.length < 6) { showMessage('Enter contact and complete OTP', 'danger'); return; }
+      try {
+        const res = await fetch('/api/auth/otp-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contact, otp, type: state.otpMethod }),
+          credentials: 'include'
+        });
+        const data = await res.json();
+        if (data.success) window.location.href = '/dashboard';
+        else showMessage(data.error || 'Invalid OTP', 'danger');
+      } catch (err) { showMessage('Network error', 'danger'); }
+    }
+
+    // ── Forgot Password ────────────────────────────────────────────────────
+    function setForgotMethod(m) {
+      state.forgotMethod = m;
+      document.getElementById('forgotMethodEmail').classList.toggle('active', m === 'email');
+      document.getElementById('forgotMethodPhone').classList.toggle('active', m === 'phone');
+      const inp = document.getElementById('forgotContact');
+      inp.type = m === 'email' ? 'email' : 'tel';
+      inp.placeholder = m === 'email' ? 'Enter your email' : 'Enter your phone number';
+    }
+    async function sendForgotOTP() {
+      const contact = document.getElementById('forgotContact').value.trim();
+      if (!contact) { showMessage('Enter your ' + state.forgotMethod, 'danger'); return; }
+      buildOTPBoxes('forgotOTPBoxes');
+      document.getElementById('forgotOTPWrap').style.display = 'block';
+      startTimer('forgotTimer', document.getElementById('btnSendForgotOTP'));
+      await callSendOTP(contact, state.forgotMethod, 'reset');
+    }
+    async function handleResetPassword() {
+      const contact = document.getElementById('forgotContact').value.trim();
+      const otp = getOTP('forgotOTPBoxes');
+      const np = document.getElementById('newPassword').value;
+      const np2 = document.getElementById('newPasswordConfirm').value;
+
+      if (!contact || otp.length < 6) { showMessage('Enter contact and complete OTP first', 'danger'); return; }
+      if (!np) {
+        document.getElementById('newPasswordWrap').style.display = 'block';
+        showMessage('OTP verified! Now set your new password below.', 'success');
+        return;
+      }
+      if (np !== np2) { showMessage('Passwords do not match', 'danger'); return; }
+      try {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contact, otp, newPassword: np, type: state.forgotMethod })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showMessage('Password reset successfully! Please login.', 'success');
+          setTimeout(() => { showView('main'); document.querySelector('#login-tab').click(); }, 1800);
+        } else showMessage(data.error || 'Reset failed', 'danger');
+      } catch (err) { showMessage('Network error', 'danger'); }
+    }
+
+    // ── Standard Login ─────────────────────────────────────────────────────
+    async function handleLogin() {
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+      if (!username || !password) { showMessage('Please fill all fields', 'danger'); return; }
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+          credentials: 'include'
+        });
+        const data = await res.json();
+        if (data.success) window.location.href = '/dashboard';
+        else showMessage(data.error || 'Login failed', 'danger');
+      } catch (err) { showMessage('Network error', 'danger'); }
+    }
+
+    // ── Register ───────────────────────────────────────────────────────────
+    async function handleRegister() {
+      const username = document.getElementById('regUsername').value;
+      const email = document.getElementById('regEmail').value;
+      const phone = document.getElementById('regPhone').value.trim();
+      const phoneOtp = phone ? getOTP('regPhoneOTPBoxes') : '';
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirm').value;
+      if (!username || !email || !password) { showMessage('All fields required', 'danger'); return; }
+      if (password !== confirm) { showMessage('Passwords do not match', 'danger'); return; }
+      if (phone && phoneOtp.length < 6) { showMessage('Verify your phone with OTP before registering', 'danger'); return; }
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, phone, phoneOtp, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showMessage('Registration successful! Please login.', 'success');
+          document.querySelector('#login-tab').click();
+          document.getElementById('loginUsername').value = username;
+          document.getElementById('loginPassword').value = '';
+        } else showMessage(data.error || 'Registration failed', 'danger');
+      } catch (err) { showMessage('Network error', 'danger'); }
+    }
+  </script>
+</body>
+</html>

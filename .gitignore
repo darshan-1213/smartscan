@@ -1,5 +1,6 @@
-# Dependencies
 node_modules/
-
-# Environment variables
 .env
+build/
+dist/
+*.hex
+*.bin

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>SmartScan - Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #f0f2f5; font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .sidebar { width: 260px; position: fixed; left: 0; top: 0; height: 100vh; background: linear-gradient(160deg, #0f0c29 0%, #302b63 50%, #24243e 100%); color: white; transition: all 0.3s; z-index: 100; box-shadow: 4px 0 25px rgba(0,0,0,0.15); }
+    .sidebar-header { padding: 30px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-header h3 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .sidebar-header p { margin: 5px 0 0; font-size: 0.75rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.1em; }
+    .sidebar-menu { padding: 20px 0; }
+    .nav-item { list-style: none; margin: 4px 12px; }
+    .nav-link { display: flex; align-items: center; padding: 12px 18px; color: rgba(255,255,255,0.7); text-decoration: none; transition: all 0.3s; gap: 12px; font-size: 0.95rem; font-weight: 500; cursor: pointer; border-radius: 12px; }
+    .nav-link i { width: 24px; font-size: 1.1rem; }
+    .nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
+    .nav-link.active { background: rgba(255,255,255,0.15); color: white; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+    .main-content { margin-left: 260px; padding: 25px; min-height: 100vh; }
+    .top-bar { background: white; border-radius: 16px; padding: 18px 28px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 12px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.04); }
+    .user-info { display: flex; align-items: center; gap: 15px; }
+    .user-name { font-weight: 600; color: #1a1a2e; }
+    .logout-btn { background: linear-gradient(135deg, #e17055 0%, #d63031 100%); color: white; border: none; padding: 10px 22px; border-radius: 10px; cursor: pointer; transition: all 0.3s; font-weight: 600; font-size: 13px; }
+    .logout-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(214,48,49,0.3); }
+    .scanner-card, .cart-card, .profile-card { background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); margin-bottom: 20px; border: 1px solid rgba(0,0,0,0.04); }
+    .scanner-card h5, .cart-card h5, .profile-card h5 { font-weight: 700; color: #1a1a2e; font-size: 1.1rem; margin-bottom: 18px; }
+    .video-container {
+      position: relative;
+      background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 100%);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 15px;
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 20px rgba(0,0,0,0.3);
+    }
+    #video {
+      width: 100%;
+      height: auto;
+      display: block;
+      transform: scaleX(-1);
+    }
+    .scan-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .scan-frame {
+      width: 75%;
+      height: 110px;
+      border: 2px solid rgba(0,255,136,0.8);
+      border-radius: 16px;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.5), 0 0 30px rgba(0,255,136,0.3);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { border-color: rgba(0,255,136,0.8); box-shadow: 0 0 0 9999px rgba(0,0,0,0.5), 0 0 30px rgba(0,255,136,0.3); } 50% { border-color: rgba(0,210,255,0.8); box-shadow: 0 0 0 9999px rgba(0,0,0,0.5), 0 0 30px rgba(0,210,255,0.3); } }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item-actions button { margin: 0 2px; font-size: 12px; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; color: #555; }
+    .summary-row.total { font-weight: 700; font-size: 1.25em; border-top: 2px solid #f0f0f0; padding-top: 12px; margin-top: 12px; color: #1a1a2e; }
+    .toast { position: fixed; bottom: 30px; right: 30px; background: #1a1a2e; color: white; padding: 14px 24px; border-radius: 12px; z-index: 1000; opacity: 0; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); pointer-events: none; font-weight: 500; box-shadow: 0 10px 40px rgba(0,0,0,0.2); transform: translateY(10px); }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .product-item { cursor: pointer; transition: all 0.3s; text-align: center; padding: 14px 10px; border-radius: 14px; border: 1px solid #f0f0f0; margin-bottom: 10px; background: #fafbfc; }
+    .product-item:hover { transform: translateY(-4px); background: white; border-color: #667eea; box-shadow: 0 8px 25px rgba(102,126,234,0.15); }
+    .product-emoji { font-size: 36px; margin-bottom: 4px; }
+    .profile-info { text-align: center; padding: 30px 20px; }
+    .profile-avatar { font-size: 80px; margin-bottom: 20px; }
+    .profile-details { text-align: left; max-width: 400px; margin: 0 auto; }
+    .profile-details p { padding: 14px 16px; border-bottom: 1px solid #f0f0f0; margin: 0; font-size: 0.95rem; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .scanner-status {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      text-align: center;
+      font-weight: 500;
+    }
+    .scanner-status.active { background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); color: #155724; border: 1px solid #b1dfbb; }
+    .scanner-status.inactive { background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%); color: #721c24; border: 1px solid #f1b0b7; }
+    .scanner-status.scanning { background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); color: #856404; border: 1px solid #ffd93d; }
+    .btn-custom { transition: all 0.3s; font-weight: 600; }
+    .btn-custom:hover { transform: translateY(-2px); }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; border: none !important; font-weight: 600; }
+    .btn-primary:hover { box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
+    .btn-success { background: linear-gradient(135deg, #00b894 0%, #00cec9 100%) !important; border: none !important; font-weight: 600; }
+    .btn-success:hover { box-shadow: 0 6px 20px rgba(0,184,148,0.4); }
+    @media (max-width: 768px) { .sidebar { width: 70px; } .sidebar-header h3, .sidebar-header p { display: none; } .nav-link span { display: none; } .nav-link i { margin: 0 auto; } .main-content { margin-left: 70px; padding: 15px; } }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3>🛍️ SmartScan</h3>
+      <p>Frictionless Checkout</p>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="nav-item"><a class="nav-link active" onclick="showSection('dashboard')"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+      <li class="nav-item"><a class="nav-link" onclick="showSection('cart')"><i class="fas fa-shopping-cart"></i> <span>Cart</span><span id="sidebarCartBadge" class="badge bg-danger ms-2" style="display: none;">0</span></a></li>
+      <li class="nav-item"><a class="nav-link" onclick="showSection('profile')"><i class="fas fa-user"></i> <span>Profile</span></a></li>
+      <li class="nav-item"><a class="nav-link" onclick="showSection('payment')"><i class="fas fa-credit-card"></i> <span>Payment</span></a></li>
+      <li class="nav-item"><a class="nav-link" href="/home"><i class="fas fa-info-circle"></i> <span>About</span></a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <h4 id="pageTitle">Dashboard</h4>
+      <div class="user-info">
+        <span id="sensorIndicator" style="width:10px;height:10px;border-radius:50%;background:#d63031;display:inline-block;margin-right:8px;" title="ESP32 Disconnected"></span><span class="user-name" id="userName"></span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div id="dashboardSection" class="section active">
+      <div class="row">
+        <div class="col-md-7">
+          <div class="scanner-card">
+            <h5><i class="fas fa-camera"></i> Scan Barcode</h5>
+            <div class="video-container">
+              <video id="video" playsinline autoplay muted></video>
+              <div class="scan-overlay">
+                <div class="scan-frame"></div>
+              </div>
+            </div>
+            <div id="scannerStatus" class="scanner-status inactive">
+              <i class="fas fa-info-circle"></i> Click Start Scanner to begin
+            </div>
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+              <button class="btn btn-primary btn-custom" onclick="startScanner()">▶ Start Scanner</button>
+              <button class="btn btn-secondary btn-custom" onclick="stopScanner()">⏹ Stop Scanner</button>
+            </div>
+            <div class="mt-3">
+              <label class="form-label fw-bold">📝 Or enter barcode manually:</label>
+              <div class="input-group">
+                <input type="text" id="manualBarcode" class="form-control" placeholder="Enter barcode number (e.g., 8901234567890)">
+                <button class="btn btn-outline-primary" onclick="addManualProduct()">Add</button>
+              </div>
+              <div class="mt-2 small text-muted">
+                <i class="fas fa-info-circle"></i> Try these barcodes: 8901234567890 (Milk), 8901234567891 (Bread), 8901234567892 (Rice)
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="scanner-card">
+            <h5><i class="fas fa-star"></i> Quick Products</h5>
+            <div class="products-grid" id="productsGrid"></div>
+            <div class="mt-3 text-muted small">
+              <i class="fas fa-info-circle"></i> Click any product to add to cart instantly
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cartSection" class="section">
+      <div class="cart-card">
+        <h5><i class="fas fa-shopping-cart"></i> Your Shopping Cart</h5>
+        <div id="cartItems" class="mb-3"></div>
+        <div class="mt-3">
+          <div class="summary-row"><span>Total Items:</span><span id="totalItems">0</span></div>
+          <div class="summary-row"><span>Total Weight:</span><span id="totalWeight">0g</span></div>
+          <div class="summary-row total"><span>Total Amount:</span><span id="totalAmount">₹0</span></div>
+        </div>
+        
+        <!-- ESP32 Weight Sensor Panel -->
+        <div class="mt-3 p-3" style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-radius: 14px; border: 1px solid #dee2e6;">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="mb-0"><i class="fas fa-weight-hanging"></i> Basket Weight Sensor</h6>
+            <span id="liveWeightDisplay" style="font-size: 1.4rem; font-weight: 700; color: #6c757d;">--</span>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary" onclick="tareScale()"><i class="fas fa-redo"></i> Tare (Zero)</button>
+            <button class="btn btn-sm btn-outline-info" onclick="startWeightPolling()"><i class="fas fa-sync-alt"></i> Refresh</button>
+          </div>
+          <small class="text-muted d-block mt-2"><i class="fas fa-microchip"></i> ESP32 + HX711 5kg Load Cell</small>
+        </div>
+
+        <button class="btn btn-success w-100 mt-3" onclick="proceedToExit()">⚖️ Verify Weight & Pay</button>
+      </div>
+    </div>
+
+    <div id="profileSection" class="section">
+      <div class="profile-card">
+        <div class="profile-info">
+          <div class="profile-avatar">👤</div>
+          <h3 id="profileUsername">User</h3>
+          <div class="profile-details">
+            <p><strong>📧 Email:</strong> <span id="profileEmail">user@example.com</span></p>
+            <p><strong>📅 Member Since:</strong> <span id="profileSince">Just now</span></p>
+            <p><strong>🛍️ Total Orders:</strong> <span id="totalOrders">0</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="paymentSection" class="section">
+      <div class="cart-card">
+        <h5><i class="fas fa-history"></i> Payment History</h5>
+        <div id="paymentHistory"><p class="text-muted text-center">No transactions yet</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">💳 Complete Payment</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p>Total: <strong id="modalAmount">₹0</strong></p>
+          <div class="mb-3">
+            <label class="form-label">Card Number</label>
+            <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456">
+          </div>
+          <div class="row">
+            <div class="col">
+              <label class="form-label">Expiry (MM/YY)</label>
+              <input type="text" class="form-control" id="cardExpiry" placeholder="MM/YY">
+            </div>
+            <div class="col">
+              <label class="form-label">CVV</label>
+              <input type="password" class="form-control" id="cardCvv" placeholder="123">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" onclick="processCardPayment()">Pay Now</button>
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/@zxing/library@0.18.6/umd/index.min.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/scanner.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/payment.js"></script>
+  <script>
+    // Navigation function
+    function showSection(section) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(section + 'Section').classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      const titles = { dashboard: 'Dashboard', cart: 'My Cart', profile: 'My Profile', payment: 'Payment History' };
+      document.getElementById('pageTitle').innerText = titles[section];
+      if (section === 'cart') loadCart();
+      if (section === 'profile') loadProfile();
+      if (section === 'payment') loadPaymentHistory();
+    }
+
+    // Profile functions
+    async function loadProfile() {
+      const res = await fetch('/api/auth/check', { credentials: 'include' });
+      const data = await res.json();
+      if (data.authenticated) {
+        document.getElementById('profileUsername').innerText = data.username;
+        document.getElementById('profileEmail').innerText = data.username + '@smartscan.com';
+        document.getElementById('profileSince').innerText = '2024';
+      }
+    }
+
+    async function loadPaymentHistory() {
+      try {
+        const res = await fetch('/api/transactions', { credentials: 'include' });
+        const data = await res.json();
+        const historyDiv = document.getElementById('paymentHistory');
+        if (data.transactions && data.transactions.length) {
+          let html = '<div class="list-group">';
+          data.transactions.forEach(t => {
+            html += `<div class="list-group-item"><div class="d-flex justify-content-between"><span>₹${t.total_amount}</span><span class="text-success">${t.status}</span></div><small class="text-muted">${t.created_at}</small><br><small>ID: ${t.transaction_id.slice(0,8)}...</small></div>`;
+          });
+          html += '</div>';
+          historyDiv.innerHTML = html;
+        } else {
+          historyDiv.innerHTML = '<p class="text-muted text-center">No transactions yet</p>';
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    // Check authentication on load
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/check', { credentials: 'include' });
+        const data = await res.json();
+        if (!data.authenticated) {
+          window.location.href = '/';
+        } else {
+          document.getElementById('userName').innerText = data.username;
+          loadCart();
+          loadProducts();
+        }
+      } catch (err) {
+        window.location.href = '/';
+      }
+    })();
+
+    // Logout function
+    async function logout() {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      window.location.href = '/';
+    }
+
+    // Make functions available globally
+    window.showSection = showSection;
+    window.loadProfile = loadProfile;
+    window.loadPaymentHistory = loadPaymentHistory;
+    window.logout = logout;
+    window.addManualProduct = addManualProduct;
+    window.startScanner = startScanner;
+    window.stopScanner = stopScanner;
+    window.proceedToExit = proceedToExit;
+    window.processCardPayment = processCardPayment;
+  </script>
+</body>
+</html>
